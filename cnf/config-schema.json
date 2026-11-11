@@ -1,0 +1,165 @@
+{
+  "schema": "smartmet-config-schema/1",
+  "module": "engines.geonames",
+  "package": "smartmet-engine-geonames",
+  "format": "libconfig",
+  "doc": "Geonames engine: location database, autocomplete, name search priorities, terrain data and timezones.",
+  "defs": {
+    "intMap": { "type": "group", "map": { "node": { "type": "int" } } },
+    "dbLogin": {
+      "type": "group",
+      "settings": {
+        "host": { "type": "string" },
+        "database": { "type": "string" },
+        "user": { "type": "string", "secret": true },
+        "pass": { "type": "string", "secret": true }
+      }
+    }
+  },
+  "root": {
+    "type": "group",
+    "settings": {
+      "verbose": { "type": "bool", "default": false },
+      "strict": { "type": "bool", "default": true, "doc": "Fail on database inconsistencies instead of warning." },
+      "disable_autocomplete": { "type": "bool", "default": false, "doc": "Do not build the autocomplete index." },
+      "mock": { "type": "bool", "deprecated": "use disable_autocomplete; mock is read only if disable_autocomplete is not set" },
+      "remove_underscores": { "type": "bool", "default": false, "doc": "Replace underscores in searched names with spaces." },
+      "locale": { "type": "string", "mandatory": true, "doc": "Locale of the collator used for sorting and comparing names, e.g. fi_FI.UTF-8." },
+      "ascii_autocomplete": { "type": "bool", "default": false, "doc": "Index the names also in ASCII." },
+      "fallback_encodings": {
+        "type": "oneOf",
+        "doc": "Encodings tried, in order, for suggest patterns that are not valid UTF-8.",
+        "options": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
+      },
+      "demdir": { "type": "string", "default": "", "format": "path", "pathBase": "absolute", "doc": "Directory of the DEM rasters; empty = no elevations." },
+      "landcoverdir": { "type": "string", "default": "", "format": "path", "pathBase": "absolute", "doc": "Directory of the land cover rasters; empty = no land cover." },
+      "maxdemresolution": { "type": "int", "default": 0, "min": 0, "unit": "meters", "doc": "Coarsest DEM resolution used; 0 = the best available." },
+      "database": {
+        "type": "group",
+        "mandatory": true,
+        "doc": "The fminames PostgreSQL database.",
+        "settings": {
+          "host": { "type": "string", "mandatory": true },
+          "user": { "type": "string", "mandatory": true, "secret": true },
+          "pass": { "type": "string", "mandatory": true, "secret": true },
+          "database": { "type": "string", "mandatory": true },
+          "port": { "type": "int", "default": 5432, "min": 1, "max": 65535 },
+          "disable": { "type": "bool", "default": false, "doc": "Do not read the database (tests)." },
+          "overrides": {
+            "type": "list",
+            "doc": "Host specific host, user, pass and database: name = [host prefixes].",
+            "items": {
+              "type": "group",
+              "settings": {
+                "name": { "type": "array", "mandatory": true, "items": { "type": "string" } },
+                "host": { "type": "string" },
+                "user": { "type": "string", "secret": true },
+                "pass": { "type": "string", "secret": true },
+                "database": { "type": "string" }
+              }
+            }
+          },
+          "where": {
+            "type": "group",
+            "doc": "Extra SQL conditions limiting what is read.",
+            "settings": {
+              "geonames": { "type": "string", "doc": "Condition on the geonames table." },
+              "alternate_geonames": { "type": "string", "doc": "Condition on the alternate_geonames table (alias a)." }
+            }
+          }
+        }
+      },
+      "cache": {
+        "type": "group",
+        "settings": {
+          "max_size": { "type": "int", "default": 1000, "min": 0, "doc": "Name search cache entries." },
+          "terrain_max_size": { "type": "int", "default": 500000, "min": 0, "doc": "Cached DEM and land cover values of locations." },
+          "suggest_max_size": { "type": "int", "deprecated": "there is no suggest cache; the setting has no effect" }
+        }
+      },
+      "autoreload": {
+        "type": "group",
+        "settings": {
+          "period": { "type": "int", "default": 0, "min": 0, "unit": "minutes", "doc": "Reload the database with this period; 0 = never." }
+        }
+      },
+      "security": {
+        "type": "group",
+        "settings": {
+          "disable": { "type": "bool", "default": false },
+          "names": {
+            "type": "group",
+            "settings": {
+              "deny": { "type": "array", "items": { "type": "string", "format": "regex" }, "doc": "Regular expressions of names that are not searched." }
+            }
+          }
+        }
+      },
+      "language_scripts": {
+        "type": "group",
+        "doc": "Writing script of a language's names, e.g. uk = \"Cyrillic\"; names in other scripts are not chosen for it.",
+        "map": { "node": { "type": "string" } }
+      },
+      "areas": {
+        "type": "group",
+        "doc": "Area specifiers shown after the name, per ISO2 country code or default.",
+        "map": {
+          "node": {
+            "type": "oneOf",
+            "options": [
+              { "type": "string", "enum": ["", "ADMIN1", "COUNTRY", "MUNICIPALITY", "MUNICIPALITY|COUNTRY"] },
+              { "type": "array", "items": { "type": "string", "enum": ["", "ADMIN1", "COUNTRY", "MUNICIPALITY", "MUNICIPALITY|COUNTRY"] } }
+            ]
+          }
+        }
+      },
+      "priorities": {
+        "type": "group",
+        "doc": "Sorting priorities of the search results.",
+        "settings": {
+          "match": { "type": "int", "default": 50, "doc": "Priority of an exact name match." },
+          "populations": { "$ref": "intMap", "doc": "Population divisor per country code (or default)." },
+          "areas": { "$ref": "intMap", "doc": "Priority per area name (or default)." },
+          "countries": { "$ref": "intMap", "doc": "Priority per country code (or default)." },
+          "features": {
+            "type": "group",
+            "doc": "Per country code (or default), the name of a group in priorities giving the feature code priorities.",
+            "map": { "node": { "type": "string" } }
+          }
+        },
+        "map": { "node": { "$ref": "intMap", "doc": "Feature code priorities, named in features." } }
+      },
+      "timezones": {
+        "type": "group",
+        "doc": "Timezone polygons; the smartmet-timezones file by default.",
+        "settings": {
+          "source": {
+            "type": "string",
+            "format": "path",
+            "pathBase": "file-dir",
+            "defaultDoc": "the smartmet-timezones polygons",
+            "doc": "GDAL vector source; relative to the configuration file. Not together with database."
+          },
+          "layer": { "type": "string", "default": "", "doc": "Layer of the source; empty = the first." },
+          "table": { "type": "string", "doc": "PostGIS table; required with database." },
+          "field": { "type": "string", "default": "tzid", "doc": "Attribute holding the IANA timezone name." },
+          "make_valid": { "type": "bool", "default": true, "doc": "Repair invalid geometries." },
+          "max_vertices": { "type": "int", "default": 256, "min": 16, "rangeLevel": "error", "doc": "Largest polygon piece." },
+          "threads": { "type": "int", "default": 0, "min": 0, "doc": "Build threads; 0 = all CPUs." },
+          "preferred": { "type": "array", "items": { "type": "string" }, "doc": "Preferred zones in overlapping areas." },
+          "database": {
+            "type": "group",
+            "doc": "Read the polygons from PostGIS.",
+            "settings": {
+              "host": { "type": "string", "mandatory": true },
+              "database": { "type": "string", "mandatory": true },
+              "user": { "type": "string", "mandatory": true, "secret": true },
+              "pass": { "type": "string", "mandatory": true, "secret": true },
+              "port": { "type": "int", "default": 5432, "min": 1, "max": 65535 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

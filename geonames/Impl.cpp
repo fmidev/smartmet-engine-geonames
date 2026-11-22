@@ -3402,7 +3402,8 @@ std::unique_ptr<Spine::Table> Engine::Impl::name_cache_status() const
     {
       const std::size_t count = ReportObject.itsHits;
       const std::size_t key = ReportObject.itsKey;
-      const Spine::LocationPtr &loc = ReportObject.itsValue.front();
+      // Searches which found nothing are cached too
+      const bool found = !ReportObject.itsValue.empty();
 
       unsigned int column = 0;
 
@@ -3412,9 +3413,11 @@ std::unique_ptr<Spine::Table> Engine::Impl::name_cache_status() const
       ++column;
       tablePtr->set(column, row, Fmi::to_string(key));
       ++column;
-      tablePtr->set(column, row, loc->name);
+      tablePtr->set(column, row, found ? ReportObject.itsValue.front()->name : std::string());
       ++column;
-      tablePtr->set(column, row, Fmi::to_string(loc->geoid));
+      tablePtr->set(column,
+                    row,
+                    found ? Fmi::to_string(ReportObject.itsValue.front()->geoid) : std::string());
 
       ++row;
     }

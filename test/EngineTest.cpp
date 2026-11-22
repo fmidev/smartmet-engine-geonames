@@ -1334,6 +1334,30 @@ void wktMultiPointLocations()
 // ----------------------------------------------------------------------
 
 // The actual test driver
+// ----------------------------------------------------------------------
+/*!
+ * \brief The cache status must cope with cached searches that found nothing
+ */
+// ----------------------------------------------------------------------
+
+void cacheStatusWithEmptyResult()
+{
+  Locus::QueryOptions opts;
+  opts.SetCountries("all");
+  opts.SetSearchVariants(true);
+  opts.SetLanguage("fi");
+
+  auto ptrs = names->nameSearch(opts, "Nosuchplacexyzzy");
+  if (!ptrs.empty())
+    TEST_FAILED("Nosuchplacexyzzy should not be found");
+
+  auto table = names->cacheStatus();
+  if (!table)
+    TEST_FAILED("Failed to get the cache status");
+
+  TEST_PASSED();
+}
+
 class tests : public tframe::tests
 {
   //! Overridden message separator
@@ -1363,6 +1387,7 @@ class tests : public tframe::tests
     TEST(suggest_historic_names);
 
     TEST(security);
+    TEST(cacheStatusWithEmptyResult);
 
     // TEST(reload);
   }

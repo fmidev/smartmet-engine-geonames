@@ -8,6 +8,7 @@
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
 #include <regression/tframe.h>
+#include <spine/HTTP.h>
 #include <spine/Location.h>
 #include <spine/Options.h>
 #include <spine/Reactor.h>
@@ -1218,6 +1219,43 @@ void security()
  * land and water points (BRAINSTORM-3483).
  */
 // ----------------------------------------------------------------------
+/*!
+ * \brief Each bounding box of the bboxes option becomes a location of its own
+ */
+// ----------------------------------------------------------------------
+
+void bboxes()
+{
+  SmartMet::Spine::HTTP::Request request;
+  request.addParameter("bboxes", "20,60,25,65,26,61,27,62:10");
+
+  auto options = names->parseLocations(request);
+  if (options.size() != 2)
+    TEST_FAILED("Expected 2 locations, got " + Fmi::to_string(options.size()));
+
+  const auto& first = options.locations().front();
+  const auto& second = options.locations().back();
+
+  if (first.loc->type != SmartMet::Spine::Location::BoundingBox)
+    TEST_FAILED("The first location should be a bounding box");
+  if (first.loc->name != "20,60,25,65")
+    TEST_FAILED("The first bounding box should be 20,60,25,65, not " + first.loc->name);
+  if (first.tag != "20,60,25,65")
+    TEST_FAILED("The tag of the first bounding box should be 20,60,25,65, not " + first.tag);
+
+  // The radius is not part of the coordinates
+  if (second.loc->name != "26,61,27,62")
+    TEST_FAILED("The second bounding box should be 26,61,27,62, not " + second.loc->name);
+  if (second.loc->radius != 10)
+    TEST_FAILED("The radius of the second bounding box should be 10, not " +
+                Fmi::to_string(second.loc->radius));
+  if (second.tag != "26,61,27,62:10")
+    TEST_FAILED("The tag of the second bounding box should be 26,61,27,62:10, not " + second.tag);
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
 
 void wktLocation()
 {
@@ -1312,6 +1350,7 @@ class tests : public tframe::tests
     TEST(countryName);
     TEST(featureSearch);
     TEST(coordinateTimeZone);
+    TEST(bboxes);
     TEST(wktLocation);
     TEST(wktMultiPointLocations);
 

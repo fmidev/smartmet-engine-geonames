@@ -251,16 +251,17 @@ void parse_bboxes(LocationOptions& theOptions, const Spine::HTTP::Request& theRe
 
     for (unsigned int i = 0; i < coordinates.size(); i += 4)
     {
-      std::string bbox_name = fmt::sprintf("{},{},{},{}",
+      // As for the bbox option: the tag is the box as given, the name has no radius
+      const std::string bbox = fmt::format("{},{},{},{}",
                                            coordinates[i],
                                            coordinates[i + 1],
                                            coordinates[i + 2],
                                            coordinates[i + 3]);
       double radius = 0.0;
-      parse_radius(coordinates[i + 3], radius);
+      const std::string bbox_name = parse_radius(bbox, radius);
       std::unique_ptr<Spine::Location> loc(new Spine::Location(bbox_name, radius));
       loc->type = Spine::Location::BoundingBox;
-      theOptions.add(bbox_name, loc);
+      theOptions.add(bbox, loc);
     }
   }
 }

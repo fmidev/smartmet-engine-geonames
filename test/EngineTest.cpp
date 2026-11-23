@@ -426,6 +426,16 @@ void suggest()
         ptrs.front()->name + "'");
 
   // BRAINSTORM-2113: SIGABRT (must handle case when empty string or whitespace only entered)
+  // An exact match of a translated name gets the same bonus as an exact match of the
+  // default name: the town Karleby (Kokkola) must be before the village Karleby in Borgå
+
+  ptrs = names->suggest("Karleby", accept_all, "sv");
+  if (ptrs.size() < 2)
+    TEST_FAILED("Should find at least 2 places with 'Karleby' in lang=sv");
+  if (ptrs.front()->geoid != 651943)
+    TEST_FAILED("First match for 'Karleby' in lang=sv should be the town 651943, not " +
+                Fmi::to_string(ptrs.front()->geoid) + " in " + ptrs.front()->area);
+
   ptrs = names->suggest("", accept_all, "fi");
   if (ptrs.size() != 0)
     TEST_FAILED("No suggestions expected when empty string or whitespace only provided. Got " +

@@ -409,6 +409,7 @@ class Engine::Impl
 
   void add_exact_match_bonus(SmartMet::Spine::LocationList& locs,
                              const std::string& name,
+                             const std::string& lang,
                              int bonus) const;
 
   /**

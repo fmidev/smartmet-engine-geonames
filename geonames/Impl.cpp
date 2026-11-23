@@ -2970,7 +2970,7 @@ Spine::LocationList Engine::Impl::suggest_one_keyword(const std::string &pattern
   }
 
   // Give an extra bonus for exact matches
-  add_exact_match_bonus(result, name, itsNameMatchPriority * priority_scale);
+  add_exact_match_bonus(result, name, lang, itsNameMatchPriority * priority_scale);
 
   return result;
 }
@@ -3065,12 +3065,27 @@ Spine::LocationList Engine::Impl::suggest(
 
 void Engine::Impl::add_exact_match_bonus(Spine::LocationList &locs,
                                          const std::string &name,
+                                         const std::string &lang,
                                          int bonus) const
 {
+  const std::string lg = to_language(lang);
+
   for (auto &loc : locs)
   {
-    std::string tmpname = to_treeword(loc->name);
-    if (tmpname == name)
+    bool exact = (to_treeword(loc->name) == name);
+
+    // The names are translated later, an exact match of the translated name counts too
+    if (!exact)
+    {
+      auto trans = itsAlternateNames.find(loc->geoid);
+      if (trans != itsAlternateNames.end())
+      {
+        auto pos = trans->second.find(lg);
+        exact = (pos != trans->second.end() && to_treeword(pos->second) == name);
+      }
+    }
+
+    if (exact)
     {
       std::unique_ptr<Spine::Location> newloc(new Spine::Location(*loc));
       newloc->priority += bonus;

@@ -221,6 +221,31 @@ bool basicSort(const Spine::LocationPtr &a, const Spine::LocationPtr &b)
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Sort to find duplicate geoids
+ *
+ * Several places may have the same name, country, area and priority. The same
+ * geoids must still be adjacent for the removal of duplicates to work.
+ */
+// ----------------------------------------------------------------------
+
+bool basicSortGeoid(const Spine::LocationPtr &a, const Spine::LocationPtr &b)
+{
+  try
+  {
+    if (basicSort(a, b))
+      return true;
+    if (basicSort(b, a))
+      return false;
+    return (a->geoid < b->geoid);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Definition of unique for Spine::LocationPtr*
  */
 // ----------------------------------------------------------------------
@@ -3000,11 +3025,16 @@ Spine::LocationList Engine::Impl::suggest(
 
     // Remove duplicates
 
-    ret.sort(basicSort);
     if (!duplicates)
+    {
+      ret.sort(basicSort);
       ret.unique(closeEnough);  // remove duplicate name,area matches
+    }
     else
+    {
+      ret.sort(basicSortGeoid);
       ret.unique(reallyClose);  // remove duplicate geoids
+    }
 
     // Sort based on priorities. Only the top (page+1)*maxresults results are
     // ever returned, so partial-sort that prefix instead of fully sorting the
@@ -3118,11 +3148,16 @@ std::vector<Spine::LocationList> Engine::Impl::suggest(
 
     // Remove duplicates
 
-    candidates.sort(basicSort);
     if (!duplicates)
+    {
+      candidates.sort(basicSort);
       candidates.unique(closeEnough);  // remove duplicate name,area matches
+    }
     else
+    {
+      candidates.sort(basicSortGeoid);
       candidates.unique(reallyClose);  // remove duplicate geoids
+    }
 
     // Sort based on priorities. Note that the multilanguage version does not
     // give extra scores to exact matches since the used algorithm sorts before

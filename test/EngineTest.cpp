@@ -21,6 +21,7 @@
 #include <libconfig.h++>
 #include <list>
 #include <memory>
+#include <set>
 #include <string>
 #include <unistd.h>
 #include <utility>
@@ -548,6 +549,20 @@ void suggest_duplicates()
   ptrs.pop_front();
   if (ptrs.front()->feature != "SYNOP")
     TEST_FAILED("Second match should be SYNOP, not '" + ptrs.front()->feature + "'");
+
+  // Each geoid may appear only once, also when several places share the name, area and
+  // priority (Helsinki-Vantaa airport and its weather station) and when a place is found
+  // several times (through two keywords)
+
+  for (const std::string keyword : {"all", "all,all"})
+  {
+    ptrs = names->suggestDuplicates("he", accept_all, "fi", keyword, 0, 500);
+    std::set<int> geoids;
+    for (const auto &ptr : ptrs)
+      if (!geoids.insert(ptr->geoid).second)
+        TEST_FAILED("Geoid " + Fmi::to_string(ptr->geoid) + " (" + ptr->name +
+                    ") is more than once in the matches for 'he' with keyword '" + keyword + "'");
+  }
 
   TEST_PASSED();
 }

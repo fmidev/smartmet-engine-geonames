@@ -27,6 +27,7 @@
 #include <spine/Location.h>
 #include <spine/Reactor.h>
 #include <spine/TableFormatter.h>
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <future>
@@ -1389,14 +1390,17 @@ void Engine::parse_wkt(LocationOptions& theOptions,
       throw Fmi::Exception(BCP, "Invalid WKT: " + wktStr);
     std::string firstCoordinate =
         wktStr.substr(firstNumberPos, firstCharacterAfterNumberPos - firstNumberPos);
-    std::size_t spacePos = firstCoordinate.find(' ');
-    if (spacePos == std::string::npos)
+    // The coordinate may have a Z and M value too (POINT Z (x y z)), and the values may be
+    // separated by several spaces
+    std::vector<std::string> parts;
+    boost::algorithm::split(
+        parts, firstCoordinate, boost::algorithm::is_space(), boost::algorithm::token_compress_on);
+    parts.erase(std::remove(parts.begin(), parts.end(), std::string()), parts.end());
+    if (parts.size() < 2)
       throw Fmi::Exception(BCP, "Invalid WKT: " + wktStr);
 
-    std::string lonStr = firstCoordinate.substr(0, spacePos);
-    std::string latStr = firstCoordinate.substr(spacePos + 1);
-    double lon = Fmi::stod(lonStr);
-    double lat = Fmi::stod(latStr);
+    double lon = Fmi::stod(parts[0]);
+    double lat = Fmi::stod(parts[1]);
     Spine::LocationPtr loc =
         this->featureSearch(lon, lat, theLanguage, theFeatures, theMaxDistance);
     std::unique_ptr<Spine::Location> loc2(new Spine::Location(*loc));

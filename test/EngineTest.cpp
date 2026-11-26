@@ -1313,6 +1313,31 @@ void bboxes()
 
 // ----------------------------------------------------------------------
 
+void wktParameter()
+{
+  // A 3D point: the first coordinate pair is the longitude and latitude, the Z value is ignored
+  for (const std::string wkt : {"POINT Z (24.5 61.5 0)", "POINT(24.5  61.5)"})
+  {
+    SmartMet::Spine::HTTP::Request request;
+    request.addParameter("wkt", wkt);
+
+    auto options = names->parseLocations(request);
+    if (options.size() != 1)
+      TEST_FAILED("Expected 1 location for " + wkt + ", got " + Fmi::to_string(options.size()));
+
+    const auto& loc = options.locations().front().loc;
+    if (loc->type != SmartMet::Spine::Location::Wkt)
+      TEST_FAILED("The location of " + wkt + " should be a WKT location");
+    if (loc->longitude != 24.5 || loc->latitude != 61.5)
+      TEST_FAILED("Expected coordinates 24.5,61.5 for " + wkt + ", got " +
+                  Fmi::to_string(loc->longitude) + "," + Fmi::to_string(loc->latitude));
+  }
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+
 void wktLocation()
 {
   auto expected = names->lonlatSearch(24.5, 61.5, "fi", 0);
@@ -1431,6 +1456,7 @@ class tests : public tframe::tests
     TEST(featureSearch);
     TEST(coordinateTimeZone);
     TEST(bboxes);
+    TEST(wktParameter);
     TEST(wktLocation);
     TEST(wktMultiPointLocations);
 

@@ -877,8 +877,9 @@ void nameSearch()
     TEST_FAILED("Failed to find Montreal");
   if (ptrs.front()->name != "Montreal")
     TEST_FAILED("First match for Montreal should be Montreal, not " + ptrs.front()->name);
-  if (ptrs.front()->area != "Kanada")
-    TEST_FAILED("Area of 'Montreal' should be 'Kanada', not " + ptrs.front()->area);
+  // Foreign places get the admin1 region as the area, the country only without one
+  if (ptrs.front()->area != "Quebec")
+    TEST_FAILED("Area of 'Montreal' should be 'Quebec', not " + ptrs.front()->area);
 
   ptrs = names->nameSearch(opts, "Pristina");
   if (ptrs.empty())

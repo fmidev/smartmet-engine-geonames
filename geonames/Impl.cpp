@@ -34,6 +34,7 @@
 #include <cassert>
 #include <cctype>
 #include <cmath>
+#include <cpl_error.h>
 #include <csignal>
 #include <filesystem>
 #include <iostream>
@@ -3546,12 +3547,14 @@ std::unique_ptr<Fmi::TimeZoneFinder> Engine::Impl::createTimeZoneFinder() const
 
       GDALAllRegister();
       auto connection = Fmi::Host(host, database, user, pass, port).connect();
+      CPLErrorReset();
       OGRLayer* pglayer = connection->GetLayerByName(table.c_str());
       if (pglayer == nullptr)
         throw Fmi::Exception(BCP, "Timezone table not found")
             .addParameter("Table", table)
             .addParameter("Database", database)
-            .addParameter("Host", host);
+            .addParameter("Host", host)
+            .addParameter("GDAL error", CPLGetLastErrorMsg());
       return std::make_unique<Fmi::TimeZoneFinder>(*pglayer, options);
     }
 

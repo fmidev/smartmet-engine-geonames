@@ -3,7 +3,7 @@
 %define SPECNAME smartmet-engine-%{DIRNAME}
 Summary: Smartmet geonames engine
 Name: %{SPECNAME}
-Version: 26.11.30
+Version: 26.12.2
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Engines
@@ -36,10 +36,10 @@ BuildRequires: mariadb-devel
 BuildRequires: rpm-build
 BuildRequires: smartmet-utils-devel >= 26.9.3
 BuildRequires: smartmet-library-gis-devel >= 26.10.16
-BuildRequires: smartmet-library-locus-devel >= 26.10.16
-BuildRequires: smartmet-library-macgyver-devel >= 26.11.6
-BuildRequires: smartmet-library-newbase-devel >= 26.10.16
-BuildRequires: smartmet-library-spine-devel >= 26.10.16
+BuildRequires: smartmet-library-locus-devel >= 26.12.2
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
+BuildRequires: smartmet-library-newbase-devel >= 26.12.2
+BuildRequires: smartmet-library-spine-devel >= 26.12.2
 Requires: %{smartmet_boost}-iostreams
 Requires: %{smartmet_boost}-locale
 Requires: %{smartmet_boost}-system
@@ -50,10 +50,10 @@ Requires: libatomic
 Requires: libicu
 Requires: smartmet-library-gis >= 26.10.17
 Requires: smartmet-timezones >= 26.9.26
-Requires: smartmet-library-locus >= 26.10.16
-Requires: smartmet-library-macgyver >= 26.11.6
-Requires: smartmet-library-newbase >= 26.10.17
-Requires: smartmet-library-spine >= 26.10.17
+Requires: smartmet-library-locus >= 26.12.2
+Requires: smartmet-library-macgyver >= 26.12.2
+Requires: smartmet-library-newbase >= 26.12.2
+Requires: smartmet-library-spine >= 26.12.2
 Requires: smartmet-server >= 26.10.17
 %if 0%{rhel} >= 8
 Requires: mariadb-connector-c
@@ -83,8 +83,8 @@ Obsoletes: smartmet-brainstorm-geoengine-debuginfo < 16.11.1
 #TestRequires: bzip2-devel
 #TestRequires: make
 #TestRequires: gcc-c++
-#TestRequires: smartmet-library-spine-devel
-#TestRequires: smartmet-library-newbase
+#TestRequires: smartmet-library-spine-devel >= 26.12.2
+#TestRequires: smartmet-library-newbase >= 26.12.2
 #TestRequires: smartmet-library-regression
 #TestRequires: smartmet-test-data
 #TestRequires: smartmet-timezones >= 26.9.26
@@ -102,7 +102,7 @@ Group: SmartMet/Development
 Provides: %{SPECNAME}-devel
 Requires: %{SPECNAME} = %{version}-%{release}
 Requires: libicu-devel
-Requires: smartmet-library-locus-devel >= 26.10.16
+Requires: smartmet-library-locus-devel >= 26.12.2
 Obsoletes: smartmet-brainstorm-geoengine-devel < 16.11.1
 %description -n %{SPECNAME}-devel
 Smartmet %{SPECNAME} development headers.
@@ -130,6 +130,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_includedir}/smartmet/engines/%{DIRNAME}
 
 %changelog
+* Wed Dec 2 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.2-1.fmi
+- Fixed the bboxes location option
+- Fixed a crash in the name cache status report
+
 * Mon Nov 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.30-1.fmi
 - GDAL error messages are now included in the exceptions thrown when a GDAL call fails
 

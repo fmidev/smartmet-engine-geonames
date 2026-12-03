@@ -4,7 +4,7 @@
 Summary: Smartmet geonames engine
 Name: %{SPECNAME}
 Version: 26.12.3
-Release: 3%{?dist}.fmi
+Release: 4%{?dist}.fmi
 License: MIT
 Group: SmartMet/Engines
 URL: https://github.com/fmidev/smartmet-engine-geonames
@@ -36,7 +36,7 @@ BuildRequires: mariadb-devel
 BuildRequires: rpm-build
 BuildRequires: smartmet-utils-devel >= 26.9.3
 BuildRequires: smartmet-library-gis-devel >= 26.12.3
-BuildRequires: smartmet-library-locus-devel >= 26.12.3
+BuildRequires: smartmet-library-locus-devel >= 26.12.3-3
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3-3
 BuildRequires: smartmet-library-newbase-devel >= 26.12.3
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
@@ -50,7 +50,7 @@ Requires: libatomic
 Requires: libicu
 Requires: smartmet-library-gis >= 26.12.3
 Requires: smartmet-timezones >= 26.9.26
-Requires: smartmet-library-locus >= 26.12.3
+Requires: smartmet-library-locus >= 26.12.3-3
 Requires: smartmet-library-macgyver >= 26.12.3-3
 Requires: smartmet-library-newbase >= 26.12.3
 Requires: smartmet-library-spine >= 26.12.3
@@ -102,7 +102,7 @@ Group: SmartMet/Development
 Provides: %{SPECNAME}-devel
 Requires: %{SPECNAME} = %{version}-%{release}
 Requires: libicu-devel
-Requires: smartmet-library-locus-devel >= 26.12.3
+Requires: smartmet-library-locus-devel >= 26.12.3-3
 Obsoletes: smartmet-brainstorm-geoengine-devel < 16.11.1
 %description -n %{SPECNAME}-devel
 Smartmet %{SPECNAME} development headers.
@@ -130,6 +130,11 @@ rm -rf $RPM_BUILD_ROOT
 %{_includedir}/smartmet/engines/%{DIRNAME}
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-4.fmi
+- Autocomplete suggestion fixes
+- WKT input fixes
+- admin1 region handling with locus 26.12.3-3
+
 * Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-3.fmi
 - Rebuilt to include the ThreadPool, WorkQueue and WorkerPool fixes of macgyver 26.12.3-3
 

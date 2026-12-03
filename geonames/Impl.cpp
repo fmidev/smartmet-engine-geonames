@@ -3075,35 +3075,42 @@ std::vector<Spine::LocationList> Engine::Impl::suggest(
     if (languages.size() < 2)
       throw Fmi::Exception(BCP, "Called autocomplete for N languages with less than 2 languages");
 
-    // return null if keyword is wrong
+    // return null if any keyword is wrong, this mimics the single language version
 
     std::vector<Spine::LocationList> ret;
 
-    auto it = itsTernaryTrees.find(keyword);
-    if (it == itsTernaryTrees.end())
-      return ret;
+    std::vector<std::string> keywords;
+    boost::algorithm::split(keywords, keyword, boost::algorithm::is_any_of(","));
 
-    // transform pattern to collated form and find it from the search tree
+    for (const auto &key : keywords)
+      if (itsTernaryTrees.find(key) == itsTernaryTrees.end())
+        return ret;
+
+    // transform pattern to collated form and find it from the search trees
 
     std::string name = to_treeword(pattern);
 
     Spine::LocationList candidates;
     const auto append = [&candidates](const Spine::LocationPtr &v)
     { candidates.push_back(v); };
-    it->second->visitprefix(name, append);
 
-    // check if there are language specific translations
-
-    for (const auto &lang : languages)
+    for (const auto &key : keywords)
     {
-      std::string lg = to_language(lang);
+      itsTernaryTrees.find(key)->second->visitprefix(name, append);
 
-      auto lt = itsLangTernaryTreeMap.find(lg);
-      if (lt != itsLangTernaryTreeMap.end())
+      // check if there are language specific translations
+
+      for (const auto &lang : languages)
       {
-        auto tit = lt->second->find(keyword);
-        if (tit != lt->second->end())
-          tit->second->visitprefix(name, append);
+        std::string lg = to_language(lang);
+
+        auto lt = itsLangTernaryTreeMap.find(lg);
+        if (lt != itsLangTernaryTreeMap.end())
+        {
+          auto tit = lt->second->find(key);
+          if (tit != lt->second->end())
+            tit->second->visitprefix(name, append);
+        }
       }
     }
 

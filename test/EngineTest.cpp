@@ -618,6 +618,37 @@ void suggest_languages()
   if (ptrs[0].front()->name != "Turku")
     TEST_FAILED("Should find Turku with lang=en for 'Åbo'");
 
+  // Multiple keywords with multiple languages. Kumpula the station is in synop_fi
+  // and Kumpula the district is in ajax_fi_all, both should be found.
+
+  std::vector<std::string> fien{"fi", "en"};
+  ptrs = names->suggest("Kumpula", accept_all, fien, "synop_fi,ajax_fi_all");
+
+  if (ptrs.size() != 2)
+    TEST_FAILED("Should find 2 translation lists with 'Kumpula' for keywords synop_fi,ajax_fi_all");
+
+  for (std::size_t i = 0; i < ptrs.size(); i++)
+  {
+    bool found_station = false;
+    bool found_district = false;
+    for (const auto &loc : ptrs[i])
+    {
+      found_station |= (loc->geoid == -16000138);
+      found_district |= (loc->geoid == 650347);
+    }
+    if (!found_station || !found_district)
+      TEST_FAILED("Should find both Kumpula station and district for keywords "
+                  "synop_fi,ajax_fi_all with lang=" +
+                  fien[i]);
+  }
+
+  // An unknown keyword in the list should produce an empty result like in the single
+  // language version
+
+  ptrs = names->suggest("Kumpula", accept_all, fien, "synop_fi,no_such_keyword");
+  if (!ptrs.empty())
+    TEST_FAILED("Should find nothing when one of the keywords is unknown");
+
   TEST_PASSED();
 }
 

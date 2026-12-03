@@ -4,7 +4,7 @@
 Summary: Smartmet geonames engine
 Name: %{SPECNAME}
 Version: 26.12.3
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Engines
 URL: https://github.com/fmidev/smartmet-engine-geonames
@@ -35,11 +35,11 @@ BuildRequires: make
 BuildRequires: mariadb-devel
 BuildRequires: rpm-build
 BuildRequires: smartmet-utils-devel >= 26.9.3
-BuildRequires: smartmet-library-gis-devel >= 26.10.16
-BuildRequires: smartmet-library-locus-devel >= 26.12.2
-BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
-BuildRequires: smartmet-library-newbase-devel >= 26.12.2
-BuildRequires: smartmet-library-spine-devel >= 26.12.2
+BuildRequires: smartmet-library-gis-devel >= 26.12.3
+BuildRequires: smartmet-library-locus-devel >= 26.12.3
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
+BuildRequires: smartmet-library-newbase-devel >= 26.12.3
+BuildRequires: smartmet-library-spine-devel >= 26.12.3
 Requires: %{smartmet_boost}-iostreams
 Requires: %{smartmet_boost}-locale
 Requires: %{smartmet_boost}-system
@@ -48,13 +48,13 @@ Requires: %{smartmet_fmt}
 Requires: gdal312-libs
 Requires: libatomic
 Requires: libicu
-Requires: smartmet-library-gis >= 26.10.17
+Requires: smartmet-library-gis >= 26.12.3
 Requires: smartmet-timezones >= 26.9.26
-Requires: smartmet-library-locus >= 26.12.2
-Requires: smartmet-library-macgyver >= 26.12.2
-Requires: smartmet-library-newbase >= 26.12.2
-Requires: smartmet-library-spine >= 26.12.2
-Requires: smartmet-server >= 26.10.17
+Requires: smartmet-library-locus >= 26.12.3
+Requires: smartmet-library-macgyver >= 26.12.3
+Requires: smartmet-library-newbase >= 26.12.3
+Requires: smartmet-library-spine >= 26.12.3
+Requires: smartmet-server >= 26.12.3
 %if 0%{rhel} >= 8
 Requires: mariadb-connector-c
 %else
@@ -83,8 +83,8 @@ Obsoletes: smartmet-brainstorm-geoengine-debuginfo < 16.11.1
 #TestRequires: bzip2-devel
 #TestRequires: make
 #TestRequires: gcc-c++
-#TestRequires: smartmet-library-spine-devel >= 26.12.2
-#TestRequires: smartmet-library-newbase >= 26.12.2
+#TestRequires: smartmet-library-spine-devel >= 26.12.3
+#TestRequires: smartmet-library-newbase >= 26.12.3
 #TestRequires: smartmet-library-regression
 #TestRequires: smartmet-test-data
 #TestRequires: smartmet-timezones >= 26.9.26
@@ -102,7 +102,7 @@ Group: SmartMet/Development
 Provides: %{SPECNAME}-devel
 Requires: %{SPECNAME} = %{version}-%{release}
 Requires: libicu-devel
-Requires: smartmet-library-locus-devel >= 26.12.2
+Requires: smartmet-library-locus-devel >= 26.12.3
 Obsoletes: smartmet-brainstorm-geoengine-devel < 16.11.1
 %description -n %{SPECNAME}-devel
 Smartmet %{SPECNAME} development headers.
@@ -130,6 +130,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_includedir}/smartmet/engines/%{DIRNAME}
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-2.fmi
+- Repackaged due to the ABI change of the date library in macgyver
+
 * Thu Dec  3 2026 Andris Pavēnis <andris.pavenis@fmi.fi> 26.12.3-1.fmi
 - Support multiple keywords in the multi-language suggest
 

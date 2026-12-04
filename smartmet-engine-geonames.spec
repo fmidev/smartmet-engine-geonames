@@ -103,6 +103,13 @@ Provides: %{SPECNAME}-devel
 Requires: %{SPECNAME} = %{version}-%{release}
 Requires: libicu-devel
 Requires: smartmet-library-locus-devel >= 26.12.3-3
+Requires: smartmet-library-spine-devel
+Requires: smartmet-library-macgyver-devel
+Requires: smartmet-library-gis-devel
+Requires: smartmet-library-newbase-devel
+Requires: libconfig17-devel
+Requires: libpqxx-devel
+Requires: %{smartmet_boost}-devel
 Obsoletes: smartmet-brainstorm-geoengine-devel < 16.11.1
 %description -n %{SPECNAME}-devel
 Smartmet %{SPECNAME} development headers.

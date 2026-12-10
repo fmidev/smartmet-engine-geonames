@@ -12,6 +12,7 @@
 #include <boost/asio/ip/host_name.hpp>
 #include <boost/locale.hpp>
 #include <boost/thread.hpp>
+#include <boost/version.hpp>
 #include <fmt/format.h>
 #include <gis/DEM.h>
 #include <gis/Host.h>
@@ -758,7 +759,12 @@ std::string Engine::Impl::to_treeword(const std::string &name) const
         name.begin(), name.end(), std::back_inserter(tmp), [](char c) { return std::isspace(c); });
     if (tmp.empty())
       return {};
+#if BOOST_VERSION >= 108300
+    tmp = itsCollator->transform(boost::locale::collate_level::primary, tmp);
+#else
+    // collator_base is deprecated in newer Boost, but RHEL8/9 Boost has no collate_level
     tmp = itsCollator->transform(boost::locale::collator_base::primary, tmp);
+#endif
 
     // The standard library std::string provided in RHEL6 cannot handle
     // std::string comparisons if there are 0-bytes in the std::strings. The collator

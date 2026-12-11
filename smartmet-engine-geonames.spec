@@ -3,7 +3,7 @@
 %define SPECNAME smartmet-engine-%{DIRNAME}
 Summary: Smartmet geonames engine
 Name: %{SPECNAME}
-Version: 26.12.10
+Version: 26.12.11
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Engines
@@ -37,7 +37,7 @@ BuildRequires: rpm-build
 BuildRequires: smartmet-utils-devel >= 26.9.3
 BuildRequires: smartmet-library-gis-devel >= 26.12.3
 BuildRequires: smartmet-library-locus-devel >= 26.12.3-3
-BuildRequires: smartmet-library-macgyver-devel >= 26.12.3-3
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.11
 BuildRequires: smartmet-library-newbase-devel >= 26.12.3
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
 Requires: %{smartmet_boost}-iostreams
@@ -51,7 +51,7 @@ Requires: libicu
 Requires: smartmet-library-gis >= 26.12.3
 Requires: smartmet-timezones >= 26.9.26
 Requires: smartmet-library-locus >= 26.12.3-3
-Requires: smartmet-library-macgyver >= 26.12.3-3
+Requires: smartmet-library-macgyver >= 26.12.11
 Requires: smartmet-library-newbase >= 26.12.3
 Requires: smartmet-library-spine >= 26.12.3
 Requires: smartmet-server >= 26.12.3
@@ -140,7 +140,7 @@ rm -rf $RPM_BUILD_ROOT
 %{_includedir}/smartmet/engines/%{DIRNAME}
 
 %changelog
-* Thu Dec 10 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.10-1.fmi
+* Fri Dec 11 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.11-1.fmi
 - Use boost::locale::collate_level with Boost 1.83 or newer (collator_base is deprecated)
 
 * Fri Dec 04 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-1.fmi
